@@ -61,6 +61,12 @@
       <h1>Phone X Pro</h1>
       <p>拖拽旋转 · 滚轮缩放 · 点击热点配置</p>
     </div>
+    
+    <!-- 重置视角按钮 -->
+    <button class="reset-view-btn" @click="resetView">
+      <span class="reset-icon">⟲</span>
+      <span class="reset-text">重置视角</span>
+    </button>
   </div>
 </template>
 
@@ -144,6 +150,9 @@ function initScene() {
   controls.maxPolarAngle = Math.PI / 1.5
   controls.autoRotate = true
   controls.autoRotateSpeed = 0.5
+  
+  // 保存初始状态
+  controls.saveState()
   
   // 光线
   const ambientLight = new THREE.AmbientLight(0xffffff, 0.6)
@@ -350,6 +359,16 @@ function changeMaterial(material) {
 
 function closeControls() {
   showControls.value = false
+  controls.autoRotate = true
+}
+
+function resetView() {
+  if (!controls) return
+  
+  // 恢复到保存的初始状态
+  controls.reset()
+  
+  // 重新启用自动旋转
   controls.autoRotate = true
 }
 
@@ -694,6 +713,56 @@ canvas {
   letter-spacing: 1px;
 }
 
+/* 重置视角按钮 */
+.reset-view-btn {
+  position: absolute;
+  top: 30px;
+  right: 30px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: rgba(255, 255, 255, 0.95);
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+}
+
+.reset-view-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 25px rgba(0, 0, 0, 0.2);
+  background: white;
+}
+
+.reset-view-btn:active {
+  transform: translateY(0);
+}
+
+.reset-icon {
+  font-size: 18px;
+  transition: transform 0.5s ease;
+}
+
+.reset-view-btn:hover .reset-icon {
+  transform: rotate(180deg);
+}
+
+.reset-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  letter-spacing: 0.5px;
+}
+
+/* 重置按钮点击动画 */
+.reset-view-btn:active .reset-icon {
+  transform: rotate(360deg);
+  transition: transform 0.3s ease;
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
   .control-panel {
@@ -719,6 +788,20 @@ canvas {
   
   .info-overlay p {
     font-size: 12px;
+  }
+  
+  .reset-view-btn {
+    top: 20px;
+    right: 20px;
+    padding: 10px 15px;
+  }
+  
+  .reset-text {
+    display: none;
+  }
+  
+  .reset-icon {
+    font-size: 20px;
   }
 }
 </style>
