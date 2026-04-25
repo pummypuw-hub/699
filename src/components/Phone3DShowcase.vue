@@ -325,14 +325,30 @@ function updatePhoneMaterials() {
 }
 
 function getHotspotStyle(position) {
-  if (!camera || !renderer) return { left: '0px', top: '0px' }
+  if (!camera || !renderer) return { display: 'none' }
   
   // 将3D坐标转换为屏幕坐标
   const vector = position.clone()
   vector.project(camera)
   
+  // 检查热点是否在相机视野内（z < 1 表示在相机前方）
+  // 在透视投影中，z 值范围：-1（远裁剪面）到 1（近裁剪面）
+  // z > 1 表示在相机近裁剪面之前（相机后面）
+  if (vector.z > 1) {
+    return { display: 'none' }
+  }
+  
   const x = (vector.x * 0.5 + 0.5) * renderer.domElement.clientWidth
   const y = -(vector.y * 0.5 - 0.5) * renderer.domElement.clientHeight
+  
+  // 检查坐标是否在屏幕范围内
+  const isInScreen = 
+    x >= -50 && x <= renderer.domElement.clientWidth + 50 &&
+    y >= -50 && y <= renderer.domElement.clientHeight + 50
+  
+  if (!isInScreen) {
+    return { display: 'none' }
+  }
   
   return {
     left: `${x}px`,
@@ -623,6 +639,15 @@ canvas {
   cursor: pointer;
   transition: all 0.3s ease;
   z-index: 50;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hotspot.visible {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .hotspot-pulse {
